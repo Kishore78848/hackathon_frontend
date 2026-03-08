@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Dashboard</title>
+    <!-- Google Fonts for modern typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="blob-bg"></div>
+    <div class="blob-bg blob-2"></div>
+
+    <div class="container">
+        <header>
+            <h1>SKILL PALAVAR</h1>
+            <p>Advanced Real-Time Face Recognition Attendance System</p>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab-btn active" data-tab="register">Registration</button>
+            <button class="tab-btn" data-tab="scanner">Live Scanner</button>
+            <button class="tab-btn" data-tab="history">Attendance Logs</button>
+        </nav>
+
+        <main class="dashboard">
+            <!-- Registration View -->
+            <div id="registerView" class="tab-content active">
+                <div class="view-grid">
+                    <section class="card glass">
+                        <div class="card-header">
+                            <h2>Register New User</h2>
+                            <span class="pulse-indicator"></span>
+                        </div>
+                        <div class="camera-feed">
+                            <video id="videoElement" autoplay playsinline></video>
+                            <canvas id="registerOverlayCanvas"></canvas>
+                            <div class="identity-badge" id="registrationIdentity">Detecting...</div>
+                            <div class="scanner-overlay">
+                                <div class="corner top-left"></div>
+                                <div class="corner top-right"></div>
+                                <div class="corner bottom-left"></div>
+                                <div class="corner bottom-right"></div>
+                            </div>
+                            <div id="regStatusBanner" class="status-banner"></div>
+                            <div class="scan-line"></div>
+                        </div>
+
+                        <form id="registerForm">
+                            <div class="input-group">
+                                <input type="text" id="name" required placeholder=" ">
+                                <label for="name">Full Name</label>
+                            </div>
+                            <div class="input-group">
+                                <input type="text" id="student_id" required placeholder=" ">
+                                <label for="student_id">Student ID</label>
+                            </div>
+                            <button type="submit" class="btn primary-btn">
+                                <span>Capture & Register</span>
+                            </button>
+                            <button type="button" id="captureMultiBtn" class="btn secondary-btn"
+                                style="margin-top: 0.5rem;">
+                                <span>Multi-Face Mode (Batch)</span>
+                            </button>
+                            <div id="registerMessage" class="message"></div>
+                        </form>
+                    </section>
+
+                    <section class="card glass">
+                        <div class="card-header">
+                            <h2>Registered Users</h2>
+                            <button id="refreshBtn" class="icon-btn" title="Refresh List">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.59-10.45l5.25 2.88" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Photo</th>
+                                        <th>Name</th>
+                                        <th>Student ID</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="usersList"></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Batch Registration Interface (Hidden by Default) -->
+                <div id="batchRegisterSection" style="display:none; margin-top: 2rem;">
+                    <section class="card glass">
+                        <div class="card-header">
+                            <h2>Tag Detected Faces</h2>
+                            <button id="cancelBatchBtn" class="icon-btn" title="Cancel Batch">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                                </svg>
+                            </button>
+                        </div>
+                        <div id="faceTaggerContainer" class="tagger-grid">
+                            <!-- Injected by JS -->
+                        </div>
+                        <div class="batch-footer" style="margin-top: 2rem; display: flex; gap: 1rem;">
+                            <button id="submitBatchBtn" class="btn primary-btn">
+                                <span>Register All Faces</span>
+                            </button>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <!-- Scanner View -->
+            <div id="scannerView" class="tab-content">
+                <div class="view-grid single-col">
+                    <section class="card glass scanner-card">
+                        <div class="card-header">
+                            <h2>Crowd Scanning Mode</h2>
+                            <div class="scanner-status">
+                                <span class="status-dot"></span>
+                                <span id="scannerStatusText">System Ready</span>
+                            </div>
+                            <button id="toggleScannerBtn" class="btn secondary-btn">Start Scanning</button>
+                        </div>
+
+                        <div class="scanner-container">
+                            <div class="camera-feed scanner-feed">
+                                <video id="scannerVideo" autoplay playsinline></video>
+                                <canvas id="overlayCanvas"></canvas>
+                                <div class="scanner-overlay">
+                                    <div class="corner top-left"></div>
+                                    <div class="corner top-right"></div>
+                                    <div class="corner bottom-left"></div>
+                                    <div class="corner bottom-right"></div>
+                                </div>
+                            </div>
+
+                            <div class="recognition-results">
+                                <div class="scanner-stats">
+                                    <div class="stat-item">
+                                        <span class="label">Total Today</span>
+                                        <span id="totalCount" class="value">0</span>
+                                    </div>
+                                    <div class="stat-item">
+                                        <span class="label">Room Vibe</span>
+                                        <span id="roomSentiment" class="value">Neutral</span>
+                                    </div>
+                                </div>
+                                <h3>Recognized Today</h3>
+                                <div class="results-list" id="recognitionResultsList">
+                                    <!-- Results will appear here -->
+                                    <div class="no-results">No one recognized yet</div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <!-- History View -->
+            <div id="historyView" class="tab-content">
+                <section class="card glass">
+                    <div class="card-header">
+                        <h2>Attendance History</h2>
+                        <button id="refreshHistoryBtn" class="icon-btn">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.59-10.45l5.25 2.88" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>Name</th>
+                                    <th>Student ID</th>
+                                    <th>Status</th>
+                                    <th>Emotion</th>
+                                    <th>Confidence</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attendanceLogsList"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Hidden canvas for capturing frames -->
+    <canvas id="canvasElement" style="display:none;"></canvas>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
